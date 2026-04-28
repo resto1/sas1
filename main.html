@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Self-Discovery Journal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Serif+Text:ital@0;1&family=Lora:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a1209;
+      --parchment: #f5f0e8;
+      --cream: #faf7f2;
+      --warm-brown: #6b4c2a;
+      --rust: #b85c38;
+      --gold: #c9963a;
+      --sage: #7a8c6e;
+      --muted: #8a7a6a;
+      --border: #ddd4c0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Lora', Georgia, serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── MASTHEAD ── */
+    .masthead {
+      background: var(--ink);
+      color: var(--parchment);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .masthead::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 39px,
+          rgba(201,150,58,0.08) 39px,
+          rgba(201,150,58,0.08) 40px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 39px,
+          rgba(201,150,58,0.04) 39px,
+          rgba(201,150,58,0.04) 40px
+        );
+      pointer-events: none;
+    }
+
+    .masthead-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 64px 32px 56px;
+      position: relative;
+    }
+
+    .masthead-tag {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .masthead-tag::before {
+      content: '';
+      display: inline-block;
+      width: 32px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .masthead h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 6vw, 4.8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin-bottom: 24px;
+    }
+
+    .masthead h1 em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .masthead-desc {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 300;
+      color: rgba(245,240,232,0.65);
+      max-width: 520px;
+      line-height: 1.7;
+    }
+
+    .masthead-rule {
+      height: 1px;
+      background: linear-gradient(to right, var(--gold), transparent);
+      margin-top: 48px;
+    }
+
+    /* ── NAV TABS ── */
+    .tabs-bar {
+      background: var(--ink);
+      border-bottom: 1px solid rgba(201,150,58,0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .tabs-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-inner::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.5);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 16px 20px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--parchment); }
+
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .blog-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 64px 32px 100px;
+    }
+
+    /* ── BLOG ENTRY ── */
+    .entry {
+      display: none;
+      animation: fadeUp 0.45s ease both;
+    }
+
+    .entry.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .entry-header {
+      margin-bottom: 48px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .entry-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .entry-label::before {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: var(--rust);
+    }
+
+    .entry-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.7rem, 4vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 20px;
+      color: var(--ink);
+    }
+
+    .entry-title em {
+      font-style: italic;
+      color: var(--warm-brown);
+    }
+
+    .entry-prompt {
+      background: var(--parchment);
+      border-left: 3px solid var(--gold);
+      padding: 18px 22px;
+      font-family: 'DM Serif Text', serif;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-top: 24px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* ── ARTICLE BODY ── */
+    .article-body {
+      font-size: 17px;
+      line-height: 1.85;
+      color: #2e2318;
+    }
+
+    .article-body h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 48px 0 16px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .article-body h2::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .article-body p {
+      margin-bottom: 24px;
+    }
+
+    .article-body .drop-cap::first-letter {
+      font-family: 'Playfair Display', serif;
+      font-size: 4.8em;
+      font-weight: 900;
+      float: left;
+      line-height: 0.78;
+      margin: 8px 12px 0 0;
+      color: var(--warm-brown);
+    }
+
+    .pull-quote {
+      margin: 48px 0;
+      padding: 32px 40px;
+      border-top: 2px solid var(--gold);
+      border-bottom: 2px solid var(--gold);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.35rem;
+      line-height: 1.5;
+      color: var(--warm-brown);
+      text-align: center;
+    }
+
+    /* Module pills */
+    .module-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 28px 0;
+    }
+
+    .module-pill {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      color: var(--warm-brown);
+      padding: 5px 13px;
+      border-radius: 20px;
+    }
+
+    /* Interview cards */
+    .interview-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 32px 0;
+    }
+
+    @media (max-width: 600px) {
+      .interview-cards { grid-template-columns: 1fr; }
+    }
+
+    .interview-card {
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+    }
+
+    .interview-card .person {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 10px;
+    }
+
+    .interview-card blockquote {
+      font-family: 'DM Serif Text', serif;
+      font-style: italic;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: #3e3020;
+      border: none;
+      padding: 0;
+    }
+
+    /* Manifesto points */
+    .manifesto-list {
+      counter-reset: manifesto;
+      margin: 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .manifesto-item {
+      counter-increment: manifesto;
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 16px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+
+    .manifesto-item::before {
+      content: counter(manifesto, decimal-leading-zero);
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      opacity: 0.7;
+      line-height: 1;
+      padding-top: 2px;
+    }
+
+    .manifesto-item-text {
+      font-size: 16px;
+      line-height: 1.75;
+      color: #2e2318;
+    }
+
+    .manifesto-item-text strong {
+      font-family: 'DM Serif Text', serif;
+      display: block;
+      font-size: 17px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    /* Footer sig */
+    .entry-sig {
+      margin-top: 64px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sig-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--warm-brown), var(--rust));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .sig-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .sig-text strong {
+      display: block;
+      font-size: 15px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-tag">Personal Reflection Journal</div>
+    <h1>Understanding<br/><em>Myself</em></h1>
+    <p class="masthead-desc">A personal blog documenting my journey after taking the course SAS1 and simply connecting what I've learned to who I am becoming.</p>
+    <div class="masthead-rule"></div>
+  </div>
+</header>
+
+<!-- TAB NAV -->
+<nav class="tabs-bar">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="showEntry(0, this)">Part 1 · Modules &amp; Self</button>
+    <button class="tab-btn" onclick="showEntry(1, this)">Part 2 · Interviews</button>
+    <button class="tab-btn" onclick="showEntry(2, this)">Part 3A · Personal Manifesto</button>
+    <button class="tab-btn" onclick="showEntry(3, this)">Part 3B · Health Manifesto</button>
+  </div>
+</nav>
+
+<!-- BLOG CONTENT -->
+<main class="blog-wrapper">
+
+  <!-- ── ENTRY 1 ── -->
+  <article class="entry active" id="entry-0">
+    <div class="entry-header">
+      <div class="entry-label">Part One</div>
+      <h1 class="entry-title">Connecting What I've Learned<br/><em>to Who I Am Now</em></h1>
+      <p class="entry-prompt">
+        How may I relate the lessons and all activities in all of the modules (Perspectives of Self, Biological Influences, Body Image, Personality, Identity Development, Culture and Ethnicity, Sexuality, Mental Health and Wellbeing) to my current self status?
+      </p>
+    </div>
+
+    <div class="module-list">
+      <span class="module-pill">Perspectives of Self</span>
+      <span class="module-pill">Biological Influences</span>
+      <span class="module-pill">Body Image</span>
+      <span class="module-pill">Personality</span>
+      <span class="module-pill">Identity Development</span>
+      <span class="module-pill">Culture &amp; Ethnicity</span>
+      <span class="module-pill">Sexuality</span>
+      <span class="module-pill">Mental Health &amp; Wellbeing</span>
+    </div>
+
+    <div class="article-body">
+      <p class="drop-cap">Life goes on, I've realized that understanding myself isn't as simple as answering "Who am I?" It's more like putting together different self of me that usually don't match — and I'm okay with that. Looking back at all the modules we've covered, I can see how each one connects to my current situation in a very real, and often contradictory, way.</p>
+
+      <h2>I am a Work in Progress</h2>
+      <p>The module on Perspectives of Self confirmed something I already lived but couldn't name: I don't like to stick with one philosophy to live by. I like to experience things on both contrasting sides — and somehow find ease in both. I am not one fixed version of myself. I shift, and that shifting is not instability. It is just who I am. Even something as small as the colors I gravitate toward — maroon, burgundy, pink, pastel orange, green, black, white — says something about this. I don't feel the need to pick one. I just like them all.</p>
+
+      <h2>Structured Space, Messy Self</h2>
+      <p>Discussions in class made me realize how much my environment shapes my mood and focus. I still like my environment structured, but I give myself room to be human. I enjoy organization around me, yet I don't feel the need to organize every detail of myself. A tidy space and a working system keep me grounded — while a little personal mess is just comfort. You could check my room and find it spotless, but my bed is a whole lot of chaos. And I need it that way.</p>
+
+      <div class="pull-quote">"My room can be spotlessly clean but I want my bed to be chaos. I need both."</div>
+
+      <h2>Changing How I See My Body</h2>
+      <p>Body image is something I'm still working on — not by choosing one ideal and chasing it, but by existing somewhere in between. I don't always feel confident, and I don't always need to. Instead of obsessing over appearance or ignoring it entirely, I try to hold both realities: I like myself as I am, but I still like the concept of me changing. That tension doesn't bother me anymore. It just feels true.</p>
+
+      <h2>Understanding My Personality</h2>
+      <p>I usually put effort into my projects — but I also submit half-baked work. I like to cook delicious food, but I'm satisfied with stale ones. I enjoy the perspectives of others, but I also enjoy clinging to mine. Personality studies helped me see that these aren't flaws to fix. They are patterns to understand. I work better with structure, but I'm not rigid. I rely on discipline, but I don't punish myself when I don't show up perfectly.</p>
+
+      <h2>Building My Identity Between Opposites</h2>
+      <p>I like to be great at things, but I'm not afraid to be a beginner at the same time. Identity development, for me, isn't about picking a lane. It's about accepting that I will drive in both. I like to achieve the "good" things, but I find comfort in the "bad" things — and ironically, I don't usually label them that way. I simply exist in the middle between opposites. Or maybe I'm just scared to choose a side. Either way, I'm learning to be okay with that too.</p>
+
+      <h2>Balancing Culture and Personal Growth</h2>
+      <p>My background plays a big role in how I think, especially when it comes to respect and responsibility. But the culture module reminded me that I get to decide what I carry forward and what I leave behind. I'm learning to balance what I was taught with what I personally believe — holding both without having to pick one as the final answer.</p>
+
+      <h2>Approaching Sensitive Topics with Maturity</h2>
+      <p>Topics like sexuality taught me the importance of understanding myself in a respectful and responsible way. It's not something to ignore or take lightly. And it's also not something I need to overcategorize. I apply the same "in-between" lens here: curious, open, and honest — without rushing toward a definition.</p>
+
+      <h2>Taking Care of My Mental Health</h2>
+      <p>Out of all the topics, mental health stands out the most right now. The module on wellbeing helped me see that balance isn't about perfect equilibrium — it's about knowing when to push and when to rest. I'm trying to improve small things: staying consistent, managing distractions, and honoring the fact that some days I will be excellent and some days I will just get by. Both are valid.</p>
+
+      <h2>Putting It All Together</h2>
+      <p>At the end of the day, all these lessons point to one thing: I live between opposites, and I'm starting to stop apologizing for it. I'm not a finished product, and I don't need to be. Whether it's building habits, taking care of my health, or shaping my identity — growth is something I choose every day, even when that choice looks like rest, or mess, or staying exactly where I am.</p>
+    </div>
+
+    <div class="entry-sig">
+      <div class="sig-avatar">S</div>
+      <div class="sig-text">
+        <strong>Self-Discovery Journal</strong>
+        Marck John M. Torres | SAS 1 | 2024 00057 | A.Y. 2025 - 2026
+      </div>
+    </div>
+  </article>
+
+  <!-- ── ENTRY 2 ── -->
+  <article class="entry" id="entry-1">
+    <div class="entry-header">
+      <div class="entry-label">Part Two</div>
+      <h1 class="entry-title">A Contradiction<br/><em>That Works</em></h1>
+      <p class="entry-prompt">
+        Interview at least 2 different people about their impressions of you. What do they think of you? How would they describe you? Write a summary (approx. 250 words) of the results of your interviews.
+      </p>
+    </div>
+
+    <div class="article-body">
+      <p class="drop-cap">Marck is a contradiction that works. He is often perceived as mediocre, or can even be defined as a lazy person. But this impression quickly dissolves when you get to know him. When he thinks what he needs to do matters, he gives his best — and sometimes it can even exceed expectations. There is a big difference between how he appears and how he performs.</p>
+
+      <div class="pull-quote">"There is a big difference between how he appears and how he performs."</div>
+
+      <h2>Street Smart, Not Just Book Smart</h2>
+      <p>He is intelligent, though not in a strictly academic sense. It is more about being practical, instinctive, and what you'd call "street smart." And one of his notable strengths: he doesn't dwell on past mistakes. He moves forward for what's next rather than what's already done.</p>
+
+      <h2>Humor as Connection — and as a Shield</h2>
+      <p>He is also a really funny guy. He uses his humor to connect with other people. But sometimes, he uses it to cope with the things that bother him. Instead of confronting issues directly, he often laughs them off or makes himself busy by either going to sleep, playing games, or any entertainment he enjoys.</p>
+
+      <h2>A Person of Contrasts</h2>
+      <p>He can produce really polished work or submit something bad when he feels like it. He wants excellence but isn't afraid of being a beginner. He values growth but accepts who he already is. He listens to others but holds his ground. He also cooks really well — and shows it by feeding the people he truly cares about.</p>
+
+      <div class="pull-quote">"He wants excellence but isn't afraid of being a beginner."</div>
+
+      <h2>The Full Picture</h2>
+      <p>Yet no one is really perfect. He can be seen as messy, provocative, or intentionally a "ragebaiter." These traits are what make him unpredictable and humorous, though not everyone interprets them positively. Whether this reflects openness or something else entirely — he is funny, capable, reliable, and someone who proves his value when it counts.</p>
+    </div>
+
+    <div class="entry-sig">
+      <div class="sig-avatar">S</div>
+      <div class="sig-text">
+        <strong>Self-Discovery Journal</strong>
+        Marck John M. Torres | SAS 1 | 2024 00057 | A.Y. 2025 - 2026
+      </div>
+    </div>
+  </article>
+
+  <!-- ── ENTRY 3 ── -->
+  <article class="entry" id="entry-2">
+    <div class="entry-header">
+      <div class="entry-label">Part Three — A</div>
+      <h1 class="entry-title">My Personal<br/><em>Manifesto</em></h1>
+      <p class="entry-prompt">
+        Write your own Personal Manifesto — your personal declaration of values, beliefs, and the principles that define who you are and who you are choosing to become.
+      </p>
+    </div>
+
+    <div class="article-body">
+      <p class="drop-cap">This is not a single creed. It is not one philosophy neatly packaged. It is a declaration from someone who finds truth on both sides of every line — who doesn't like to stick with one way of living, but instead collects experiences from both contrasting ends and finds ease in each of them. I exist in the middle between opposites. Maybe I'm just scared to choose a side. Or maybe the middle is exactly where I belong.</p>
+
+      <div class="pull-quote">"I don't like to stick with one philosophy to live by. I like to experience things on both contrasting sides — and find ease in both."</div>
+    </div>
+
+    <div class="manifesto-list">
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I am both — and I am fine with that.</strong>
+          I like structure and I like chaos. I like to achieve things and I like to rest in the unfinished. I don't have to resolve the contradiction. I just have to live it honestly.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I like myself as I am, and I still like the idea of me changing.</strong>
+          These are not opposites. Accepting who I am today and wanting to grow tomorrow are the same act of self-respect.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I keep my environment tidy. I let myself be a little messy.</strong>
+          A structured space keeps me grounded. Personal mess is just comfort. My room can be spotless. My bed is chaos. I need both.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I do not label things "good" or "bad" by default.</strong>
+          I like to achieve the "good" things, but I find comfort in the "bad" things. Ironically, I rarely call them either. I just experience them.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I listen to others. I also cling to my own views.</strong>
+          I enjoy other perspectives — and I enjoy holding mine. I don't see this as stubbornness. I see it as balance.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I want to be great. I am not afraid to be a beginner.</strong>
+          Excellence is a goal. Starting over is not a failure. I hold both without shame.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I don't need a single philosophy. I need experience.</strong>
+          I collect truths from both sides of every argument. My identity is not a fixed point — it is a range.
+        </div>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <p>This manifesto is not a list of rules. It is a reflection of someone who lives between opposites and has stopped pretending that's a problem to solve. I'm still growing — but I'm also already enough. I'll keep both of those things true at the same time.</p>
+    </div>
+
+    <div class="entry-sig">
+      <div class="sig-avatar">S</div>
+      <div class="sig-text">
+        <strong>Self-Discovery Journal</strong>
+        Marck John M. Torres | SAS 1 | 2024 00057 | A.Y. 2025 - 2026
+      </div>
+    </div>
+  </article>
+
+  <!-- ── ENTRY 4 ── -->
+  <article class="entry" id="entry-3">
+    <div class="entry-header">
+      <div class="entry-label">Part Three — B</div>
+      <h1 class="entry-title">My Health<br/><em>Manifesto</em></h1>
+      <p class="entry-prompt">
+        Write your Health Manifesto — your personal declaration of what health guide you have specifically set as your defining principles related to daily practices to stay healthy holistically.
+      </p>
+    </div>
+
+    <div class="article-body">
+      <p class="drop-cap">My health manifesto is not a strict regimen. It is a declaration from someone who likes delicious food and is also satisfied with stale ones — who needs structure to function, but needs room to fall apart a little too. Holistic health, for me, means holding both sides without guilt. This is how I choose to stay well.</p>
+
+      <div class="pull-quote">"I give myself structure. I also give myself room to be human. Both are part of staying healthy."</div>
+    </div>
+
+    <div class="manifesto-list">
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I keep my space tidy. I let my rest be messy.</strong>
+          A structured environment grounds me. But my bed, my downtime, my recovery — those can be chaotic. I need that release.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I nourish myself — and I also let myself just eat.</strong>
+          I cook with care and intention. And sometimes I eat whatever is in front of me without ceremony. Both are acts of caring for myself.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I move my body when I can. I rest it when I need to.</strong>
+          I don't hold myself to a perfect fitness standard. Movement is a choice I make when my body calls for it, not a punishment.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I protect my sleep — even when that means sleeping too much.</strong>
+          Rest is not laziness. Sometimes my body asks for more, and I've learned to stop labeling that as a flaw.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I manage my mental load without suppressing it.</strong>
+          I acknowledge stress. I sit with discomfort. I don't always confront things head-on — sometimes I let myself play a game, sleep it off, or laugh at it. That is also coping, and it counts.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I don't label my habits as "good" or "bad."</strong>
+          I simply ask: does this help me function? Does this help me feel like myself? If yes, I keep it. If no, I adjust — without drama.
+        </div>
+      </div>
+      <div class="manifesto-item">
+        <div class="manifesto-item-text">
+          <strong>I check in with myself — not to fix myself, but to know myself.</strong>
+          Daily reflection isn't about catching flaws. It's about staying honest with where I am, between the extremes, doing my best.
+        </div>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <p>Health, for me, is not a destination or a perfect daily routine. It is knowing when to be disciplined and when to be gentle. It is cooking for someone I love and also ordering the cheapest thing on the menu. It is a spotless desk and an unmade bed. I thrive in the contrast — and thriving, however it looks each day, is enough.</p>
+    </div>
+
+    <div class="entry-sig">
+      <div class="sig-avatar">S</div>
+      <div class="sig-text">
+        <strong>Self-Discovery Journal</strong>
+        Marck John M. Torres | SAS 1 | 2024 00057 | A.Y. 2025 - 2026
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<script>
+  function showEntry(index, btn) {
+    document.querySelectorAll('.entry').forEach(e => e.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('entry-' + index).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
